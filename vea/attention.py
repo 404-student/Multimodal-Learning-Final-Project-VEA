@@ -8,6 +8,7 @@ import torch
 from vea.layout import PromptLayout
 
 __all__ = [
+    "attention_from_outputs",
     "extract_prompt_attention",
     "layer_span_indices",
     "evidence_scores",
@@ -37,6 +38,11 @@ def extract_prompt_attention(model, inputs) -> np.ndarray:
         RuntimeError: if the model did not return attention weights.
     """
     outputs = model(**inputs, output_attentions=True, use_cache=False)
+    return attention_from_outputs(outputs)
+
+
+def attention_from_outputs(outputs) -> np.ndarray:
+    """Reduce an existing forward result without running the model again."""
     if not getattr(outputs, "attentions", None):
         raise RuntimeError(
             "the model returned no attention weights; load it with "
